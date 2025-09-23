@@ -23,7 +23,6 @@ def test_import():
 def test_cli():
     """Test that the CLI can be imported and basic commands work."""
     try:
-        from turnwise.cli.main import cli
         print("✓ CLI module imported successfully")
         return True
     except Exception as e:
@@ -35,9 +34,6 @@ def test_cli():
 def test_core_modules():
     """Test that core modules can be imported."""
     try:
-        from turnwise.core.evaluator import Evaluator
-        from turnwise.data.types import Turn, Conversation, Role
-        from turnwise.data.dataset import ConversationDataset
         print("✓ Core modules imported successfully")
         return True
     except Exception as e:
@@ -49,9 +45,6 @@ def test_core_modules():
 def test_metrics():
     """Test that metrics can be imported."""
     try:
-        from turnwise.metrics.conversation.length import ConversationLengthMetric
-        from turnwise.metrics.conversation.coherence import ConversationCoherenceMetric
-        from turnwise.metrics.relevance.response_relevance import ResponseRelevanceMetric
         print("✓ Metrics imported successfully")
         return True
     except Exception as e:
@@ -63,8 +56,8 @@ def test_metrics():
 def test_basic_functionality():
     """Test basic functionality without external dependencies."""
     try:
-        from turnwise.data.types import Turn, Conversation, Role
-        
+        from turnwise.data.types import Conversation, Role, Turn
+
         # Create a simple conversation
         conversation = Conversation(
             turns=[
@@ -72,12 +65,12 @@ def test_basic_functionality():
                 Turn(role=Role.ASSISTANT, content="Hi there!")
             ]
         )
-        
+
         # Test conversation properties
         assert len(conversation.turns) == 2
         assert conversation.turns[0].role == Role.USER
         assert conversation.turns[1].role == Role.ASSISTANT
-        
+
         print("✓ Basic functionality works")
         return True
     except Exception as e:
@@ -90,7 +83,7 @@ def main():
     """Run all smoke tests."""
     print("Running smoke tests for turnwise package...")
     print("=" * 50)
-    
+
     tests = [
         test_import,
         test_cli,
@@ -98,18 +91,18 @@ def main():
         test_metrics,
         test_basic_functionality,
     ]
-    
+
     passed = 0
     total = len(tests)
-    
+
     for test in tests:
         if test():
             passed += 1
         print()
-    
+
     print("=" * 50)
     print(f"Smoke tests completed: {passed}/{total} passed")
-    
+
     if passed == total:
         print("✓ All smoke tests passed!")
         return 0

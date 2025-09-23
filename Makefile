@@ -9,7 +9,7 @@ help:
 	@echo ""
 	@echo "  install        Install dependencies"
 	@echo "  test           Run tests"
-	@echo "  lint           Run linter"
+	@echo "  lint           Run linter and fix issues"
 	@echo "  format         Format code"
 	@echo "  clean          Clean build artifacts"
 	@echo "  run-example    Run basic example"
@@ -26,7 +26,7 @@ test:
 
 # Code Quality
 lint:
-	uv run ruff check src/ tests/ examples/
+	uv run ruff check --fix src/ tests/ examples/
 
 format:
 	uv run ruff format src/ tests/ examples/
