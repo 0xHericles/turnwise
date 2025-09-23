@@ -2,14 +2,8 @@
 
 from unittest.mock import MagicMock, patch
 
-from turnwise import (
-    Conversation,
-    ConversationQualityMetric,
-    ResponseHelpfulnessMetric,
-    ResponseSafetyMetric,
-    Role,
-    Turn,
-)
+from turnwise import Conversation, Role, Turn
+from turnwise.metrics import ConversationQualityMetric, ResponseHelpfulnessMetric, ResponseSafetyMetric
 
 
 class TestConversationQualityMetric:

@@ -10,73 +10,58 @@ import traceback
 
 def test_import():
     """Test that the package can be imported."""
-    try:
-        import turnwise
-        print(f"✓ Successfully imported turnwise version {turnwise.__version__}")
-        return True
-    except Exception as e:
-        print(f"✗ Failed to import turnwise: {e}")
-        traceback.print_exc()
-        return False
+    import turnwise
+    print(f"✓ Successfully imported turnwise version {turnwise.__version__}")
+    assert turnwise.__version__ is not None
 
 
 def test_cli():
     """Test that the CLI can be imported and basic commands work."""
-    try:
-        print("✓ CLI module imported successfully")
-        return True
-    except Exception as e:
-        print(f"✗ Failed to import CLI: {e}")
-        traceback.print_exc()
-        return False
+    from turnwise.cli import cli
+    print("✓ CLI module imported successfully")
+    assert cli is not None
 
 
 def test_core_modules():
     """Test that core modules can be imported."""
-    try:
-        print("✓ Core modules imported successfully")
-        return True
-    except Exception as e:
-        print(f"✗ Failed to import core modules: {e}")
-        traceback.print_exc()
-        return False
+    from turnwise.core import Evaluator
+    from turnwise.data.types import Conversation, Role, Turn
+    from turnwise.config import config
+    print("✓ Core modules imported successfully")
+    assert Evaluator is not None
+    assert Conversation is not None
+    assert Role is not None
+    assert Turn is not None
+    assert config is not None
 
 
 def test_metrics():
     """Test that metrics can be imported."""
-    try:
-        print("✓ Metrics imported successfully")
-        return True
-    except Exception as e:
-        print(f"✗ Failed to import metrics: {e}")
-        traceback.print_exc()
-        return False
+    from turnwise.metrics import ConversationLengthMetric, ResponseRelevanceMetric, ConversationCoherenceMetric
+    print("✓ Metrics imported successfully")
+    assert ConversationLengthMetric is not None
+    assert ResponseRelevanceMetric is not None
+    assert ConversationCoherenceMetric is not None
 
 
 def test_basic_functionality():
     """Test basic functionality without external dependencies."""
-    try:
-        from turnwise.data.types import Conversation, Role, Turn
+    from turnwise.data.types import Conversation, Role, Turn
 
-        # Create a simple conversation
-        conversation = Conversation(
-            turns=[
-                Turn(role=Role.USER, content="Hello"),
-                Turn(role=Role.ASSISTANT, content="Hi there!")
-            ]
-        )
+    # Create a simple conversation
+    conversation = Conversation(
+        turns=[
+            Turn(role=Role.USER, content="Hello"),
+            Turn(role=Role.ASSISTANT, content="Hi there!")
+        ]
+    )
 
-        # Test conversation properties
-        assert len(conversation.turns) == 2
-        assert conversation.turns[0].role == Role.USER
-        assert conversation.turns[1].role == Role.ASSISTANT
+    # Test conversation properties
+    assert len(conversation.turns) == 2
+    assert conversation.turns[0].role == Role.USER
+    assert conversation.turns[1].role == Role.ASSISTANT
 
-        print("✓ Basic functionality works")
-        return True
-    except Exception as e:
-        print(f"✗ Basic functionality test failed: {e}")
-        traceback.print_exc()
-        return False
+    print("✓ Basic functionality works")
 
 
 def main():

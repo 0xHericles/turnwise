@@ -1,14 +1,7 @@
 """Basic usage example for Turnwise."""
 
-from turnwise import (
-    Conversation,
-    ConversationCoherenceMetric,
-    ConversationLengthMetric,
-    Evaluator,
-    ResponseRelevanceMetric,
-    Role,
-    Turn,
-)
+from turnwise import Conversation, Evaluator, Role, Turn
+from turnwise.metrics import ConversationCoherenceMetric, ConversationLengthMetric, ResponseRelevanceMetric
 
 
 def main():

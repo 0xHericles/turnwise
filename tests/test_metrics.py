@@ -1,13 +1,7 @@
 """Tests for metrics."""
 
-from turnwise import (
-    Conversation,
-    ConversationCoherenceMetric,
-    ConversationLengthMetric,
-    ResponseRelevanceMetric,
-    Role,
-    Turn,
-)
+from turnwise import Conversation, Role, Turn
+from turnwise.metrics import ConversationCoherenceMetric, ConversationLengthMetric, ResponseRelevanceMetric
 
 
 class TestConversationLengthMetric:

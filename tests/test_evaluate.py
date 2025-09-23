@@ -2,15 +2,8 @@
 
 import pytest
 
-from turnwise import (
-    Conversation,
-    ConversationLengthMetric,
-    Evaluator,
-    Metric,
-    Role,
-    Turn,
-    create_summary_report,
-)
+from turnwise import Conversation, Evaluator, Role, Turn, create_summary_report
+from turnwise.metrics import ConversationLengthMetric, Metric
 
 
 class TestEvaluate:

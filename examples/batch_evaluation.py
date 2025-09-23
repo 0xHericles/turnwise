@@ -2,14 +2,8 @@
 
 import json
 
-from turnwise import (
-    ConversationCoherenceMetric,
-    ConversationDataset,
-    ConversationLengthMetric,
-    Evaluator,
-    ResponseRelevanceMetric,
-    create_summary_report,
-)
+from turnwise import ConversationDataset, Evaluator, create_summary_report
+from turnwise.metrics import ConversationCoherenceMetric, ConversationLengthMetric, ResponseRelevanceMetric
 
 
 def main():

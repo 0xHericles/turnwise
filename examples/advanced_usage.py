@@ -1,15 +1,7 @@
 """Advanced usage example showing the new Turnwise structure."""
 
-from turnwise import (
-    Conversation,
-    ConversationCoherenceMetric,
-    ConversationLengthMetric,
-    Evaluator,
-    ResponseRelevanceMetric,
-    Role,
-    Turn,
-    config,
-)
+from turnwise import Conversation, Evaluator, Role, Turn, config
+from turnwise.metrics import ConversationCoherenceMetric, ConversationLengthMetric, ResponseRelevanceMetric
 
 
 def main():
