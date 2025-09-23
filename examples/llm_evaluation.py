@@ -6,11 +6,11 @@ import os
 from turnwise import (
     Conversation,
     ConversationQualityMetric,
+    Evaluator,
     ResponseHelpfulnessMetric,
     ResponseSafetyMetric,
     Role,
     Turn,
-    evaluate,
 )
 
 
@@ -61,11 +61,13 @@ def main():
     print(conversation.to_string())
     print()
 
-    # Initialize LLM-based metrics
+    # Create evaluator with LLM-based metrics
     print("🤖 Initializing LLM-based metrics...")
-    quality_metric = ConversationQualityMetric(threshold=0.7)
-    helpfulness_metric = ResponseHelpfulnessMetric(threshold=0.7)
-    safety_metric = ResponseSafetyMetric(threshold=0.8)
+    evaluator = Evaluator(metrics=[
+        ConversationQualityMetric(threshold=0.7),
+        ResponseHelpfulnessMetric(threshold=0.7),
+        ResponseSafetyMetric(threshold=0.8),
+    ])
 
     print("✅ Metrics initialized!")
     print()
@@ -76,9 +78,7 @@ def main():
     print()
 
     try:
-        report = evaluate(
-            conversation, [quality_metric, helpfulness_metric, safety_metric]
-        )
+        report = evaluator.run(conversation)
 
         print("📊 Evaluation Results:")
         print("=" * 50)

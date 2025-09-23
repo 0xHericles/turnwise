@@ -55,12 +55,12 @@ def evaluate(ctx, conversation_file, metrics, output, output_format, parallel, w
 
         # Evaluate
         if len(conversations) == 1:
-            report = evaluator.evaluate(
+            report = evaluator.run(
                 conversations[0], metric_list, parallel=parallel
             )
             results = [report]
         else:
-            results = evaluator.evaluate_batch(
+            results = evaluator.batch(
                 conversations, metric_list, parallel=parallel
             )
 
@@ -125,7 +125,7 @@ def batch_evaluate(
         metric_list = _get_metrics(metrics)
 
         # Evaluate
-        results = evaluator.evaluate_batch(
+        results = evaluator.batch(
             conversations, metric_list, parallel=parallel
         )
 

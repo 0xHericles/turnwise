@@ -37,15 +37,15 @@ def main():
         metadata={"session_id": "demo_001", "topic": "machine_learning"},
     )
 
-    # Create evaluator with custom configuration
-    evaluator = Evaluator(max_workers=2)
-
-    # Define metrics directly - much simpler!
-    metrics = [
-        ConversationLengthMetric(min_turns=2, max_turns=20, threshold=0.8),
-        ResponseRelevanceMetric(threshold=0.7),
-        ConversationCoherenceMetric(threshold=0.6),
-    ]
+    # Create evaluator with metrics and custom configuration
+    evaluator = Evaluator(
+        metrics=[
+            ConversationLengthMetric(min_turns=2, max_turns=20, threshold=0.8),
+            ResponseRelevanceMetric(threshold=0.7),
+            ConversationCoherenceMetric(threshold=0.6),
+        ],
+        max_workers=2
+    )
 
     print("=== Advanced Turnwise Evaluation ===")
     print(f"Configuration: {config.to_dict()}")
@@ -59,7 +59,7 @@ def main():
     }
 
     print("Evaluating conversation...")
-    report = evaluator.evaluate(conversation, metrics, metadata, parallel=True)
+    report = evaluator.run(conversation, metadata, parallel=True)
 
     # Display results
     print("\n=== Evaluation Results ===")

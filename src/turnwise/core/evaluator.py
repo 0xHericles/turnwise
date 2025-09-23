@@ -15,43 +15,50 @@ load_dotenv()
 class Evaluator:
     """Core evaluation engine for Turnwise."""
 
-    def __init__(self, max_workers: int = 4):
+    def __init__(
+        self,
+        metrics: list[Metric | type[Metric]] | None = None,
+        max_workers: int = 4,
+        openai_api_key: str | None = None,
+        anthropic_api_key: str | None = None
+    ):
         """Initialize the evaluator.
 
         Args:
+            metrics: List of metrics to use for evaluation (instances or classes)
             max_workers: Maximum number of worker threads for parallel evaluation
+            openai_api_key: OpenAI API key for LLM-based metrics
+            anthropic_api_key: Anthropic API key for LLM-based metrics
         """
+        self.metrics = self._resolve_metrics(metrics or [])
         self.max_workers = max_workers
+        self.openai_api_key = openai_api_key
+        self.anthropic_api_key = anthropic_api_key
 
-    def evaluate(
+    def run(
         self,
         conversation: Conversation,
-        metrics: list[Metric | type[Metric]],
         metadata: dict[str, Any] | None = None,
         parallel: bool = True,
     ) -> EvaluationReport:
-        """Evaluate a conversation against metrics.
+        """Evaluate a conversation against configured metrics.
 
         Args:
             conversation: The conversation to evaluate
-            metrics: List of Metric instances or Metric classes
             metadata: Optional metadata for the report
             parallel: Whether to run metrics in parallel
 
         Returns:
             EvaluationReport with results
         """
-        # Convert metric classes to instances
-        metric_instances = self._resolve_metrics(metrics)
-
-        if not metric_instances:
-            raise ValueError("At least one metric must be provided")
+        if not self.metrics:
+            raise ValueError("No metrics configured. Provide metrics in constructor.")
 
         # Run evaluation
-        if parallel and len(metric_instances) > 1:
-            results = self._evaluate_parallel(conversation, metric_instances)
+        if parallel and len(self.metrics) > 1:
+            results = self._evaluate_parallel(conversation, self.metrics)
         else:
-            results = self._evaluate_sequential(conversation, metric_instances)
+            results = self._evaluate_sequential(conversation, self.metrics)
 
         # Calculate overall score
         valid_scores = [r.score for r in results if r.error is None]
@@ -68,18 +75,16 @@ class Evaluator:
             metadata=metadata,
         )
 
-    def evaluate_batch(
+    def batch(
         self,
         conversations: list[Conversation],
-        metrics: list[Metric | type[Metric]],
         metadata: dict[str, Any] | None = None,
         parallel: bool = True,
     ) -> list[EvaluationReport]:
-        """Evaluate multiple conversations.
+        """Evaluate multiple conversations against configured metrics.
 
         Args:
             conversations: List of conversations to evaluate
-            metrics: List of Metric instances or Metric classes
             metadata: Optional metadata for reports
             parallel: Whether to run evaluations in parallel
 
@@ -89,10 +94,13 @@ class Evaluator:
         if not conversations:
             raise ValueError("At least one conversation must be provided")
 
+        if not self.metrics:
+            raise ValueError("No metrics configured. Provide metrics in constructor.")
+
         if parallel and len(conversations) > 1:
-            return self._evaluate_batch_parallel(conversations, metrics, metadata)
+            return self._batch_parallel(conversations, metadata)
         else:
-            return self._evaluate_batch_sequential(conversations, metrics, metadata)
+            return self._batch_sequential(conversations, metadata)
 
     def _resolve_metrics(self, metrics: list[Metric | type[Metric]]) -> list[Metric]:
         """Resolve metric classes to instances."""
@@ -100,8 +108,8 @@ class Evaluator:
 
         for metric in metrics:
             if isinstance(metric, type) and issubclass(metric, Metric):
-                # Create instance from class
-                metric_instance = metric()
+                # Create instance from class with API keys if needed
+                metric_instance = self._create_metric_instance(metric)
                 resolved.append(metric_instance)
             elif isinstance(metric, Metric):
                 # Already an instance
@@ -112,6 +120,27 @@ class Evaluator:
                 )
 
         return resolved
+
+    def _create_metric_instance(self, metric_class: type[Metric]) -> Metric:
+        """Create a metric instance with appropriate API keys."""
+        # Check if this is an LLM-based metric that needs API keys
+        metric_name = metric_class.__name__.lower()
+
+        if 'openai' in metric_name or any(name in metric_name for name in ['helpfulness', 'quality', 'safety']):
+            # This is likely an OpenAI-based metric
+            if self.openai_api_key:
+                return metric_class(api_key=self.openai_api_key)
+            else:
+                return metric_class()  # Will use environment variable
+        elif 'anthropic' in metric_name:
+            # This is an Anthropic-based metric
+            if self.anthropic_api_key:
+                return metric_class(api_key=self.anthropic_api_key)
+            else:
+                return metric_class()  # Will use environment variable
+        else:
+            # Regular metric, no API key needed
+            return metric_class()
 
     def _evaluate_sequential(
         self, conversation: Conversation, metrics: list[Metric]
@@ -162,10 +191,9 @@ class Evaluator:
 
         return results
 
-    def _evaluate_batch_sequential(
+    def _batch_sequential(
         self,
         conversations: list[Conversation],
-        metrics: list[str | Metric],
         metadata: dict[str, Any] | None,
     ) -> list[EvaluationReport]:
         """Evaluate conversations sequentially."""
@@ -175,15 +203,14 @@ class Evaluator:
             conv_metadata = metadata.copy() if metadata else {}
             conv_metadata["conversation_index"] = i
 
-            report = self.evaluate(conversation, metrics, conv_metadata, parallel=False)
+            report = self.run(conversation, conv_metadata, parallel=False)
             reports.append(report)
 
         return reports
 
-    def _evaluate_batch_parallel(
+    def _batch_parallel(
         self,
         conversations: list[Conversation],
-        metrics: list[str | Metric],
         metadata: dict[str, Any] | None,
     ) -> list[EvaluationReport]:
         """Evaluate conversations in parallel."""
@@ -191,12 +218,12 @@ class Evaluator:
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
             # Submit all conversation evaluations
-            future_to_index = {
-                executor.submit(
-                    self.evaluate, conv, metrics, metadata, parallel=False
-                ): i
-                for i, conv in enumerate(conversations)
-            }
+            future_to_index = {}
+            for i, conv in enumerate(conversations):
+                conv_metadata = metadata.copy() if metadata else {}
+                conv_metadata["conversation_index"] = i
+                future = executor.submit(self.run, conv, conv_metadata, False)
+                future_to_index[future] = i
 
             # Collect results as they complete
             results_dict = {}

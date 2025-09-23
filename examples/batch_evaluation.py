@@ -6,9 +6,9 @@ from turnwise import (
     ConversationCoherenceMetric,
     ConversationDataset,
     ConversationLengthMetric,
+    Evaluator,
     ResponseRelevanceMetric,
     create_summary_report,
-    evaluate_batch,
 )
 
 
@@ -68,16 +68,16 @@ def main():
     dataset = ConversationDataset(conversation_data)
     print(f"Created dataset with {len(dataset)} conversations")
 
-    # Define evaluation metrics
-    metrics = [
+    # Create evaluator with metrics
+    evaluator = Evaluator(metrics=[
         ConversationLengthMetric(min_turns=2, max_turns=10),
         ResponseRelevanceMetric(threshold=0.6),
         ConversationCoherenceMetric(threshold=0.7),
-    ]
+    ])
 
     # Evaluate all conversations
     print("\nEvaluating conversations...")
-    reports = evaluate_batch(dataset, metrics)
+    reports = evaluator.batch(dataset)
 
     # Display individual results
     print("\n=== Individual Results ===")

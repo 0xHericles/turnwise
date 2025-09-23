@@ -15,7 +15,7 @@ from .data.dataset import ConversationDataset
 from .data.types import Conversation, EvaluationReport, EvaluationResult, Role, Turn
 
 # Evaluation functions
-from .evaluate import create_summary_report, evaluate, evaluate_batch
+from .evaluate import create_summary_report
 
 # Metrics
 from .metrics.base import Metric
@@ -45,8 +45,6 @@ __all__ = [
     "ResponseHelpfulnessMetric",
     "ResponseSafetyMetric",
     # Evaluation functions
-    "evaluate",
-    "evaluate_batch",
     "create_summary_report",
     # Dataset management
     "ConversationDataset",

@@ -4,10 +4,10 @@ from turnwise import (
     Conversation,
     ConversationCoherenceMetric,
     ConversationLengthMetric,
+    Evaluator,
     ResponseRelevanceMetric,
     Role,
     Turn,
-    evaluate,
 )
 
 
@@ -36,16 +36,16 @@ def main():
         metadata={"session_id": "demo_001", "topic": "machine_learning"},
     )
 
-    # Define evaluation metrics
-    metrics = [
+    # Create evaluator with metrics
+    evaluator = Evaluator(metrics=[
         ConversationLengthMetric(min_turns=2, max_turns=20),
         ResponseRelevanceMetric(threshold=0.6),
         ConversationCoherenceMetric(threshold=0.7),
-    ]
+    ])
 
     # Evaluate the conversation
     print("Evaluating conversation...")
-    report = evaluate(conversation, metrics)
+    report = evaluator.run(conversation)
 
     # Display results
     print("\n=== Evaluation Results ===")

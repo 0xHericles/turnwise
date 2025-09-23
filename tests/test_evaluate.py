@@ -5,11 +5,11 @@ import pytest
 from turnwise import (
     Conversation,
     ConversationLengthMetric,
+    Evaluator,
+    Metric,
     Role,
     Turn,
     create_summary_report,
-    evaluate,
-    evaluate_batch,
 )
 
 
@@ -25,7 +25,8 @@ class TestEvaluate:
         conv = Conversation(turns=turns)
         metrics = [ConversationLengthMetric()]
 
-        report = evaluate(conv, metrics)
+        evaluator = Evaluator(metrics=metrics)
+        report = evaluator.run(conv)
 
         assert report.conversation == conv
         assert len(report.results) == 1
@@ -40,7 +41,8 @@ class TestEvaluate:
         metrics = [ConversationLengthMetric()]
         metadata = {"session_id": "123"}
 
-        report = evaluate(conv, metrics, metadata)
+        evaluator = Evaluator(metrics=metrics)
+        report = evaluator.run(conv, metadata)
 
         assert report.metadata == metadata
 
@@ -49,8 +51,9 @@ class TestEvaluate:
         turns = [Turn(role=Role.USER, content="Hello")]
         conv = Conversation(turns=turns)
 
-        with pytest.raises(ValueError, match="At least one metric must be provided"):
-            evaluate(conv, [])
+        evaluator = Evaluator(metrics=[])
+        with pytest.raises(ValueError, match="No metrics configured"):
+            evaluator.run(conv)
 
     def test_evaluate_metric_error_handling(self):
         """Test handling of metric evaluation errors."""
@@ -58,15 +61,15 @@ class TestEvaluate:
         conv = Conversation(turns=turns)
 
         # Create a metric that will raise an error
-        class ErrorMetric:
+        class ErrorMetric(Metric):
             def __init__(self):
-                self.name = "error_metric"
+                super().__init__("error_metric", 0.5)
 
             def evaluate(self, conversation):
                 raise Exception("Test error")
 
-        metrics = [ErrorMetric()]
-        report = evaluate(conv, metrics)
+        evaluator = Evaluator(metrics=[ErrorMetric()])
+        report = evaluator.run(conv)
 
         assert len(report.results) == 1
         assert report.results[0].error == "Test error"
@@ -95,7 +98,8 @@ class TestEvaluateBatch:
         conversations = [conv1, conv2]
         metrics = [ConversationLengthMetric()]
 
-        reports = evaluate_batch(conversations, metrics)
+        evaluator = Evaluator(metrics=metrics)
+        reports = evaluator.batch(conversations)
 
         assert len(reports) == 2
         assert all(isinstance(report, type(reports[0])) for report in reports)
@@ -104,17 +108,19 @@ class TestEvaluateBatch:
 
     def test_evaluate_batch_empty_conversations_raises_error(self):
         """Test that empty conversations list raises error."""
+        evaluator = Evaluator(metrics=[ConversationLengthMetric()])
         with pytest.raises(
             ValueError, match="At least one conversation must be provided"
         ):
-            evaluate_batch([], [ConversationLengthMetric()])
+            evaluator.batch([])
 
     def test_evaluate_batch_no_metrics_raises_error(self):
         """Test that empty metrics list raises error."""
         conv = Conversation(turns=[Turn(role=Role.USER, content="Hello")])
 
-        with pytest.raises(ValueError, match="At least one metric must be provided"):
-            evaluate_batch([conv], [])
+        evaluator = Evaluator(metrics=[])
+        with pytest.raises(ValueError, match="No metrics configured"):
+            evaluator.batch([conv])
 
 
 class TestCreateSummaryReport:
@@ -137,7 +143,8 @@ class TestCreateSummaryReport:
         )
 
         metrics = [ConversationLengthMetric()]
-        reports = evaluate_batch([conv1, conv2], metrics)
+        evaluator = Evaluator(metrics=metrics)
+        reports = evaluator.batch([conv1, conv2])
 
         summary = create_summary_report(reports)
 
@@ -164,7 +171,8 @@ class TestCreateSummaryReport:
         )
 
         metrics = [ConversationLengthMetric()]
-        reports = evaluate_batch([conv], metrics)
+        evaluator = Evaluator(metrics=metrics)
+        reports = evaluator.batch([conv])
         summary = create_summary_report(reports)
 
         metric_stats = summary["metric_statistics"]
