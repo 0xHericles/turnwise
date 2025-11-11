@@ -9,6 +9,12 @@ from .config import EvaluationConfig, config
 
 # Core evaluation engine
 from .core import Evaluator
+from .core.adapters import AgentWrapper, LangChainAgent, LiteLLMAgent, LLMAgent
+
+# Scene simulation
+from .core.agent import BaseAgent
+from .core.persona import Persona
+from .core.scene import Scene
 
 # Dataset management
 from .data.dataset import ConversationDataset
@@ -36,6 +42,14 @@ __all__ = [
     "Role",
     "EvaluationResult",
     "EvaluationReport",
+    # Scene simulation
+    "BaseAgent",
+    "Persona",
+    "Scene",
+    "AgentWrapper",
+    "LLMAgent",
+    "LiteLLMAgent",
+    "LangChainAgent",
     # Metrics
     "Metric",
     "ConversationLengthMetric",

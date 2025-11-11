@@ -5,7 +5,6 @@ This test runs against the built wheel/source distribution to ensure nothing is 
 """
 
 import sys
-import traceback
 
 
 def test_import():
@@ -24,9 +23,9 @@ def test_cli():
 
 def test_core_modules():
     """Test that core modules can be imported."""
+    from turnwise.config import config
     from turnwise.core import Evaluator
     from turnwise.data.types import Conversation, Role, Turn
-    from turnwise.config import config
     print("✓ Core modules imported successfully")
     assert Evaluator is not None
     assert Conversation is not None
@@ -37,7 +36,11 @@ def test_core_modules():
 
 def test_metrics():
     """Test that metrics can be imported."""
-    from turnwise.metrics import ConversationLengthMetric, ResponseRelevanceMetric, ConversationCoherenceMetric
+    from turnwise.metrics import (
+        ConversationCoherenceMetric,
+        ConversationLengthMetric,
+        ResponseRelevanceMetric,
+    )
     print("✓ Metrics imported successfully")
     assert ConversationLengthMetric is not None
     assert ResponseRelevanceMetric is not None

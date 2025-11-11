@@ -1,11 +1,15 @@
-"""Basic usage example for Turnwise."""
+"""Advanced usage example showing the new Turnwise structure."""
 
-from turnwise import Conversation, Evaluator, Role, Turn
-from turnwise.metrics import ConversationCoherenceMetric, ConversationLengthMetric, ResponseRelevanceMetric
+from turnwise import Conversation, Evaluator, Role, Turn, config
+from turnwise.metrics import (
+    ConversationCoherenceMetric,
+    ConversationLengthMetric,
+    ResponseRelevanceMetric,
+)
 
 
 def main():
-    """Demonstrate basic Turnwise usage."""
+    """Demonstrate advanced Turnwise usage with the new structure."""
 
     # Create a conversation
     conversation = Conversation(
@@ -29,28 +33,44 @@ def main():
         metadata={"session_id": "demo_001", "topic": "machine_learning"},
     )
 
-    # Create evaluator with metrics
-    evaluator = Evaluator(metrics=[
-        ConversationLengthMetric(min_turns=2, max_turns=20),
-        ResponseRelevanceMetric(threshold=0.6),
-        ConversationCoherenceMetric(threshold=0.7),
-    ])
+    # Create evaluator with metrics and custom configuration
+    evaluator = Evaluator(
+        metrics=[
+            ConversationLengthMetric(min_turns=2, max_turns=20, threshold=0.8),
+            ResponseRelevanceMetric(threshold=0.7),
+            ConversationCoherenceMetric(threshold=0.6),
+        ],
+        max_workers=2
+    )
 
-    # Evaluate the conversation
+    print("=== Advanced Turnwise Evaluation ===")
+    print(f"Configuration: {config.to_dict()}")
+    print()
+
+    # Evaluate with custom metadata
+    metadata = {
+        "evaluation_id": "demo_001",
+        "model_version": "1.0.0",
+        "timestamp": "2024-01-01T00:00:00Z",
+    }
+
     print("Evaluating conversation...")
-    report = evaluator.run(conversation)
+    report = evaluator.run(conversation, metadata, parallel=True)
 
     # Display results
     print("\n=== Evaluation Results ===")
     print(f"Overall Score: {report.overall_score:.3f}")
     print(f"Status: {'PASSED' if report.passed else 'FAILED'}")
     print(f"Total Turns: {len(conversation.turns)}")
+    print(f"Metadata: {report.metadata}")
     print()
 
     print("Metric Results:")
     for result in report.results:
         status = "✓" if result.passed else "✗"
-        print(f"  {status} {result.metric_name}: {result.score:.3f}")
+        print(
+            f"  {status} {result.metric_name}: {result.score:.3f} (threshold: {result.threshold:.3f})"
+        )
         if result.details:
             print(f"    Details: {result.details}")
         if result.error:
@@ -58,6 +78,14 @@ def main():
 
     print("\nConversation:")
     print(conversation.to_string())
+
+    # Show available metrics
+    print("\n=== Available Metrics ===")
+    print("Built-in metrics:")
+    print("  • ConversationLengthMetric - Evaluates conversation length")
+    print("  • ResponseRelevanceMetric - Checks response relevance")
+    print("  • ConversationCoherenceMetric - Evaluates conversation flow")
+    print("\nYou can also create custom metrics by extending the Metric base class!")
 
 
 if __name__ == "__main__":
