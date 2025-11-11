@@ -10,7 +10,7 @@ def run_cli_example():
     print("=== Turnwise CLI Usage Example ===\n")
 
     # Get the path to the sample conversation
-    sample_file = Path(__file__).parent / "sample_conversation.json"
+    sample_file = Path(__file__).parent.parent / "sample_conversation.json"
 
     if not sample_file.exists():
         print("❌ Sample conversation file not found!")

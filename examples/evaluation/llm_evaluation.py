@@ -128,6 +128,7 @@ def main():
     except Exception as e:
         print(f"❌ Error during evaluation: {e}")
         print("   Make sure your OPENAI_API_KEY is valid and you have API credits.")
+        print("   Also ensure you have sufficient API credits and the model is available.")
 
 
 if __name__ == "__main__":
